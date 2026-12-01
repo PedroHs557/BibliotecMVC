@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BibliotecMVC.ViewModels;
+namespace Bibliotec_MVC___manha.ViewModels;
 
 public class LoginViewModel
 {
@@ -8,7 +8,6 @@ public class LoginViewModel
     [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "O campo Senha é obrigatório.")]
-    [DataType(DataType.Password)]
+    [Required(ErrorMessage = "Informe a senha.")]
     public string Senha { get; set; } = string.Empty;
 }

@@ -1,28 +1,73 @@
-using Microsoft.EntityFrameworkCore;
 using BibliotecMVC.Data;
+using BibliotecMVC.Models;
+using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+// Carrega as variáveis de ambiente do arquivo .env
+// a ordem é importante -> precisamos carregar as variaveis de ambiente (env) antes de inicializar as configurações da aplicação
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseSqlServer(
-    builder.Configuration.GetConnectionString("ConexaoPadrao")
+        builder.Configuration.GetConnectionString("ConexaoPadrao")
     )
 );
 
+// Configura a autenticação utilizando cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Login/Index"; // Caminho para a página de login
-        options.AccessDeniedPath = "/Login/AcessoNegado"; // Caminho para a página de acesso negado
-        options.ExpireTimeSpan = TimeSpan.FromHours(2); // Tempo de expiração do cookie
-        options.SlidingExpiration = true; // Renova o tempo de expiração a cada requisição
+        // Página para qual o usuário será direcionado caso não esteja autenticado.
+        options.LoginPath = "/Login/Index";
+
+        // Página para qual o usuário será direcionado caso não tenha permissão
+        options.AccessDeniedPath = "/Login/AcessoNegado";
+
+        // Define o tempo de validade da autenticação
+        // inatividade
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+
+        // Renova a validade da autenticação conforme a atividade do usuário.
+        options.SlidingExpiration = true;
     });
 
+builder.Services.AddAuthorization();
+
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
 var app = builder.Build();
+
+// //! CODIGO TEMPORÁRIO PARA MUDAR AS SENHAS DO BANCO PARA HASH
+// // Código temporário para atualizar as senhas de teste.
+// using (var scope = app.Services.CreateScope())
+// {
+//     // Obtém o contexto do banco de dados.
+//     var contexto = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+//     // Obtém o serviço responsável pela geração do hash.
+//     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
+
+//     // Busca os usuários que ainda possuem a senha de teste em texto puro.
+//     var usuarios = contexto.Usuario
+//         .Where(u => u.Senha == "123456")
+//         .ToList();
+
+//     foreach (var usuario in usuarios)
+//     {
+//         // Gera o hash da senha do usuário.
+//         usuario.Senha = passwordHasher.HashPassword(usuario, usuario.Senha);
+//     }
+
+//     // Salva as alterações no banco de dados.
+//     contexto.SaveChanges();
+// }
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -35,8 +80,14 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// A ordem é importante -> primeiro identifica o usuário, depois ve se ele tem permissão.
+// primeiro UseAuthentication();
+// depois -> app.UseAuthorization();
+
+// Identifica o usuário do cookie de autenticação
 app.UseAuthentication();
 
+// Verifica se o usuário possui permissão para acessar o recurso solicitado.
 app.UseAuthorization();
 
 app.MapStaticAssets();
