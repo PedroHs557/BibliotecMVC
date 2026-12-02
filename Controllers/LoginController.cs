@@ -1,5 +1,5 @@
 using BibliotecMVC.Data;
-using Bibliotec_MVC___manha.ViewModels;
+using BibliotecMVC.ViewModels;
 using BibliotecMVC.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Security.Claims;
+
 namespace BibliotecMVC.Controllers;
 
 public class LoginController : Controller
@@ -45,8 +46,7 @@ public class LoginController : Controller
 
         // Busca um usuário pelo email informado e verifica se ele não foi excluido
         // se nao encontrar, retorna null
-        Usuario usuario = await _context.Usuario
-            .FirstOrDefaultAsync(u => u.Email == model.Email && u.Excluido == false);
+        Usuario usuario = await _context.Usuario.FirstOrDefaultAsync(u => u.Email == model.Email && u.Excluido == false);
 
         // Verifica se o usuário não foi encontrado
         if(usuario == null)

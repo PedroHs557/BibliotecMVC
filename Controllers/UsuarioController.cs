@@ -2,14 +2,15 @@
 using System.ComponentModel;
 using BibliotecMVC.Data;
 using BibliotecMVC.Models;
-using Bibliotec_MVC___manha.ViewModels;
+using BibliotecMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Identity.Client;
 
-namespace Bibliotec_MVC___manha.Controllers;
+namespace BibliotecMVC.Controllers;
 
 [Authorize(Roles = "Administrador")]
 public class UsuarioController : Controller
@@ -188,7 +189,7 @@ public class UsuarioController : Controller
             Administrador administrador = new Administrador
             {
                 IdAdministradorNavigation = usuario,
-                NIF = model.NIF,
+                NIF = model.NIF!,
                 NivelAcesso = 1
             };
 
@@ -203,4 +204,50 @@ public class UsuarioController : Controller
 
     }
 
+    [HttpGet]
+
+    public async Task<IActionResult> Index(string? Busca, int? idCurso, string? tipoUsuario, bool? excluido)
+    {
+        var consulta = _context.Usuario.Include(u => u.Aluno)
+            .ThenInclude(a => a!.IdCursoNavigation)
+            .Include(u => u.Administrador)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(Busca))
+        {
+            consulta = consulta.Where(u => 
+            u.Nome.Contains(Busca) ||
+             u.Email.Contains(Busca) ||
+             u.Aluno != null && u.Aluno.IdCurso == idCurso.Value);
+        }
+
+        if (idCurso.HasValue)
+        {
+            consulta = consulta.Where(u => u.Aluno != null && u.Aluno.IdCurso == idCurso.Value);
+        }
+
+        if (tipoUsuario == "Aluno")
+        {
+            consulta = consulta.Where(u => u.Aluno != null);
+        }
+        else if (tipoUsuario == "Administrador")
+        {
+            consulta = consulta.Where(u => u.Administrador != null);
+        }
+
+        if (excluido.HasValue)
+        {
+            consulta = consulta.Where(u => u.Excluido == excluido.Value);
+        }
+
+        await CarregarCursos();
+
+        ViewBag.Busca = Busca;
+        ViewBag.IdCurso = idCurso;
+        ViewBag.TipoUsuario = tipoUsuario;
+        ViewBag.Excluido = excluido;
+
+        var usuarios = await consulta.OrderBy(u => u.Nome).ToListAsync();
+        return View(usuarios);
+    }
 }

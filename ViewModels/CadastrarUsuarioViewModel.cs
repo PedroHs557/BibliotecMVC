@@ -1,7 +1,7 @@
 
 using System.ComponentModel.DataAnnotations;
 
-namespace Bibliotec_MVC___manha.ViewModels;
+namespace BibliotecMVC.ViewModels;
 
 public class CadastrarUsuarioViewModel
 {
@@ -20,8 +20,12 @@ public class CadastrarUsuarioViewModel
     [StringLength(20)]
     public string? Celular { get; set; }
 
-    [Required(ErrorMessage = "Informe a data de nascimento.")]
     public DateOnly? DataNascimento { get; set; }
+
+    public int? IdCurso { get; set; }
+
+    [StringLength(20)]
+    public string? Matricula { get; set; }
 
     [StringLength(20)]
     public string? NIF { get; set; }

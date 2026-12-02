@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using BibliotecMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 
-namespace Bibliotec_MVC___manha.Controllers;
+namespace BibliotecMVC.Controllers;
 
 public class HomeController : Controller
 {

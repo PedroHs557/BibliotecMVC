@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bibliotec_MVC___manha.Controllers;
+namespace BibliotecMVC.Controllers;
 
 // Permite o acesso apenas aos usuários autenticados (adm e aluno)
 [Authorize(Roles = "Administrador, Aluno")]
